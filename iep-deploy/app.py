@@ -47,6 +47,8 @@ st.title("IEP Progress Studio")
 st.caption("A local workspace for goals, observations, behavior, and progress reporting.")
 
 execute("UPDATE students SET name='LI' WHERE name='LA'")
+for _n in ("EH","LI","NJP","TEST"):
+    if not rows("SELECT 1 FROM students WHERE name=?",(_n,)): execute("INSERT INTO students(name,grade) VALUES(?,?)",(_n,"Test"))
 students=rows("SELECT * FROM students ORDER BY name")
 if not students:
     st.info("No students yet. Add a synthetic demo set from the development workspace with `python scripts/init_synthetic_demo.py`, or add a student in Students.")

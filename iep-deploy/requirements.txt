@@ -1,0 +1,7 @@
+streamlit<1.69
+pandas
+plotly
+openpyxl
+reportlab
+PyMuPDF
+Pillow

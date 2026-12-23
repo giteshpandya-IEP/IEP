@@ -586,6 +586,25 @@ elif page=="Paste data":
                     xls=pd.ExcelFile(up); st.write("Sheets:",xls.sheet_names)
                     sheet=st.selectbox("Sheet",xls.sheet_names); df=pd.read_excel(up,sheet_name=sheet).fillna(""); st.dataframe(df,hide_index=True,use_container_width=True)
                 except Exception as e: st.error(str(e))
+            st.markdown("#### Check extracted data, then save for report")
+            _rows=[]
+            try:
+                import re
+                _txt=text if up.name.lower().endswith(".pdf") else ""
+                for _line in _txt.splitlines():
+                    _m=re.match(r"(20\d\d-\d\d-\d\d)\s+(.*)",_line.strip())
+                    if _m: _rows.append({"record_date":_m.group(1),"activity":_m.group(2),"behavior_s":"","behavior_t":"","adaptive_s":"","adaptive_t":"","sel_s":"","sel_t":"","notes":_m.group(2)})
+            except Exception: pass
+            if not _rows: _rows=[{"record_date":str(date.today()),"activity":"","behavior_s":"","behavior_t":"","adaptive_s":"","adaptive_t":"","sel_s":"","sel_t":"","notes":""}]
+            _df=st.data_editor(pd.DataFrame(_rows),hide_index=True,use_container_width=True,num_rows="dynamic",key="extract_editor")
+            if st.button("Save checked data for report",type="primary",use_container_width=True):
+                _n=0
+                for _,r in _df.iterrows():
+                    def _iv(k):
+                        try: return int(float(r.get(k))) if str(r.get(k)).strip()!="" else None
+                        except: return None
+                    execute("INSERT INTO tracker_rows(student_id,record_date,weekday,time_label,activity,behavior_s,behavior_t,adaptive_s,adaptive_t,sel_s,sel_t,notes,source_type,review_status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",(active['id'],str(r.get("record_date",""))[:10],"","",str(r.get("activity","")),_iv("behavior_s"),_iv("behavior_t"),_iv("adaptive_s"),_iv("adaptive_t"),_iv("sel_s"),_iv("sel_t"),str(r.get("notes","")),"Upload checked","Verified by user")); _n+=1
+                st.success(f"Saved {_n} checked rows. Open Daily Reports.")
             if st.button("Submit uploaded file",type="primary",use_container_width=True):
                 execute("INSERT INTO tracker_rows(student_id,record_date,weekday,time_label,activity,notes,source_type,review_status) VALUES(?,?,?,?,?,?,?,?)",(active['id'],str(date.today()),"","",kind,f"Uploaded file: {up.name}","Upload","Needs review"))
                 st.success("Submitted. File saved for review. Open Daily Reports to check.")

@@ -586,6 +586,9 @@ elif page=="Paste data":
                     xls=pd.ExcelFile(up); st.write("Sheets:",xls.sheet_names)
                     sheet=st.selectbox("Sheet",xls.sheet_names); df=pd.read_excel(up,sheet_name=sheet).fillna(""); st.dataframe(df,hide_index=True,use_container_width=True)
                 except Exception as e: st.error(str(e))
+            if st.button("Submit uploaded file",type="primary",use_container_width=True):
+                execute("INSERT INTO tracker_rows(student_id,record_date,weekday,time_label,activity,notes,source_type,review_status) VALUES(?,?,?,?,?,?,?,?)",(active['id'],str(date.today()),"","",kind,f"Uploaded file: {up.name}","Upload","Needs review"))
+                st.success("Submitted. File saved for review. Open Daily Reports to check.")
         st.divider()
         txt=st.text_area("Paste data here",height=260,placeholder="record_date\tactivity\tbehavior_s\tbehavior_t\tadaptive_s\tadaptive_t\tsel_s\tsel_t\tnotes\n2027-01-06\tReading\t3\t5\t2\t5\t4\t5\tGood day")
         if txt.strip():

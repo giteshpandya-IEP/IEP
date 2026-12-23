@@ -595,6 +595,13 @@ elif page=="Paste data":
                     _m=re.match(r"(20\d\d-\d\d-\d\d)\s+(.*)",_line.strip())
                     if _m: _rows.append({"record_date":_m.group(1),"activity":_m.group(2),"behavior_s":"","behavior_t":"","adaptive_s":"","adaptive_t":"","sel_s":"","sel_t":"","notes":_m.group(2)})
             except Exception: pass
+            import re
+            _end=re.search(r"Reporting dates: .*? to (20\d\d-\d\d-\d\d)",_txt)
+            _date=_end.group(1) if _end else str(date.today())
+            def _pct(name):
+                _m=re.search(name+r"[^:]*: ([0-9.]+) to ([0-9.]+)",_txt); return int(round(float(_m.group(2)))) if _m else ""
+            _b=_pct("Behavior success"); _a=_pct("Adaptive success"); _sel=_pct("Social emotional success")
+            if _b!="" or _sel!="": _rows=[{"record_date":_date,"activity":"Extracted from PDF","behavior_s":_b,"behavior_t":100 if _b!="" else "","adaptive_s":_a,"adaptive_t":100 if _a!="" else "","sel_s":_sel,"sel_t":100 if _sel!="" else "","notes":"Auto-extracted from uploaded PDF"}]
             if not _rows: _rows=[{"record_date":str(date.today()),"activity":"","behavior_s":"","behavior_t":"","adaptive_s":"","adaptive_t":"","sel_s":"","sel_t":"","notes":""}]
             _df=st.data_editor(pd.DataFrame(_rows),hide_index=True,use_container_width=True,num_rows="dynamic",key="extract_editor")
             if st.button("Save checked data for report",type="primary",use_container_width=True):
